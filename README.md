@@ -15,6 +15,7 @@
 | S3 睡眠/唤醒 | ✅ 已实机验证 | 睡前 `D0Exit` 发 park（CLRD×2 + HID SET_REPORT + CLRD），唤醒 `D0Entry` rearm（clear halt + GINF/REDY/CLRD + 黑帧清屏）；设备重启/禁用（`D3Final`）跳过 park |
 | TouchBarStudio | ✅ 已实机验证 | 已适配 T1（PID 0x8600 + 53 字节 digitizer 过滤）、简体中文界面、托盘图标、单实例重开、开机自启与设置勾选反馈 |
 | Fn 键临时切页 | ✅ 已实机验证 | Apple 原厂 `AppleSPIKeyboard.sys` 把 Fn 按下/松开事件发给 `\\.\AppleDFR`；`FnKeyMonitor` 用 `IOCTL_DFR_QUERY_FN_KEY` 监听，按住 Fn 临时切到 `Fn` 页（F1–F12），松开恢复原页面 |
+| 常驻 Esc 键 | ✅ 已实现 | `Renderer.Layout` 在**每个页面最左侧**固定渲染一个 110px 的 `Esc` 键（`Hotkey=esc`，不写入页面配置）；页面内容宽度按可用空间自动等比缩放，翻页/切上下文时 Esc 始终存在 |
 | Touch Bar 自身亮度 | ✅ 已实机验证 | `System` 页新增「Touch Bar 亮度」滑块（0–100%），在渲染帧时做软件调光并保存到 `config.json` 的 `TouchBarBrightness`，不修改驱动/硬件协议 |
 | 协议/状态机离线测试 | ✅ 通过 | `9 + 17 + 14 = 40` 项全过（见 `docs/phase*-test-results.txt`） |
 
@@ -65,7 +66,7 @@
 
 - `prototype/t1-protocol/`：纯 C、无 OS 依赖的 T1 协议/显示状态机/触摸解析 + Python 离线测试（40 项，`T1Protocol.c`、`T1Display.c`、`T1Touch.c`）；
 - `prototype/t1-umdf/`：UMDF 传输回调 `T1UmdfTransport.c`、`D0Entry` rearm / `D0Exit` park（仅 S3）、`DFRDisplayTransferFrameBuffer` 单次发帧 + UDCL、INF 改为匹配 `05ac:8600&MI_03`、手工 MSVC 构建脚本与签名脚本；
-- `prototype/touchbar-studio-t1/`：`TouchInput.cs`（PID 0x8600 + 53 字节 HID 过滤）、`Loc.cs`（简体中文 + 状态提示）、`MainForm.cs`（中文菜单、语言/自启反馈、托盘、单实例显示、自启路径回退、Fn 页面切换、Touch Bar 亮度滑块）、`Program.cs`（第二次启动用命名事件唤出旧实例）、`Theme.cs`（显示勾选标记）、`FnKeyMonitor.cs`（监听 `\\.\AppleDFR` 的 Fn 按下/松开）、`Config.cs`/`Renderer.cs`/`SystemControls.cs`（Fn 页/软件亮度配置与渲染）、`Assets/TouchBarStudio.ico`、`DFRDisplayUmdf.inf` 等；
+- `prototype/touchbar-studio-t1/`：`TouchInput.cs`（PID 0x8600 + 53 字节 HID 过滤）、`Loc.cs`（简体中文 + 状态提示）、`MainForm.cs`（中文菜单、语言/自启反馈、托盘、单实例显示、自启路径回退、Fn 页面切换、Touch Bar 亮度滑块）、`Program.cs`（第二次启动用命名事件唤出旧实例）、`Theme.cs`（显示勾选标记）、`FnKeyMonitor.cs`（监听 `\\.\AppleDFR` 的 Fn 按下/松开）、`Config.cs`/`Renderer.cs`/`SystemControls.cs`（Fn 页/软件亮度配置与渲染、所有页面常驻 Esc 与自动缩放布局）、`Assets/TouchBarStudio.ico`、`DFRDisplayUmdf.inf` 等；
 - `tools/`：只读 USB 描述符/HID 探针、发帧测试、触摸探针、触摸→显示闭环演示脚本；
 - `docs/`：配置 2/3 实测、可行性研究、测试记录。
 
@@ -147,6 +148,7 @@ dotnet build TouchBarStudio.csproj -c Release --nologo
 
 日常使用补充：
 
+- **常驻 Esc**：每个 Touch Bar 页面最左侧固定显示 `Esc` 键，点击发送系统 Esc；它不占用页面编辑列表，也无法被页面切换/自动上下文切页隐藏。
 - **Fn 临时切页**：按住物理键盘左下角 **Fn**，Touch Bar 切到 `Fn` 页（F1–F12），松开恢复原页面；启动时若无 `Fn` 页会自动创建并保存。Fn 事件依赖 Apple 原厂 `AppleSPIKeyboard.sys` 发给 `\\.\AppleDFR` 的按键通知，`FnKeyMonitor` 在后台监听 `IOCTL_DFR_QUERY_FN_KEY`。
 - **Touch Bar 自身亮度**：Touch Bar 路径 `Main → More → System`（`More` 页需有 `System` 入口；旧配置可在编辑器右键菜单添加「Touch Bar 亮度滑块」），拖动「Touch Bar 亮度」滑块 0–100% 即时生效并自动保存到 `%APPDATA%\TouchBarStudio\config.json` 的 `TouchBarBrightness`。
 - **屏幕亮度**：原有 `Brightness` 滑块走 Windows WMI；本机 Boot Camp 下 WMI 当前读数固定为 0，屏幕亮度控制可能不生效，与 Touch Bar 自身亮度滑块无关。

@@ -70,26 +70,56 @@ namespace TouchBarStudio
         /// <summary>The last rendered frame. Owned by the renderer; do not dispose.</summary>
         public Bitmap Frame => _frame;
 
+        public const int EscWidth = 110;
+        static readonly BarItem EscItem = new BarItem
+        {
+            Type = ItemType.Hotkey,
+            Label = "Esc",
+            Width = EscWidth,
+            Align = ItemAlign.Left,
+            Hotkey = "esc"
+        };
+
+        // Esc is a permanent leftmost key: it is not stored in any page, so every page (including Fn) always shows it.
         public List<Tile> Layout(BarPage page)
         {
             var tiles = new List<Tile>();
-            int x = Margin;
+            int contentLeft = Margin + EscWidth + Gap;
+            int contentRight = W - Margin;
+            int contentWidth = contentRight - contentLeft;
 
-            foreach (var item in page.Items.Where(i => i.Align == ItemAlign.Left))
+            tiles.Add(new Tile { Item = EscItem, Rect = new Rectangle(Margin, TileTop, EscWidth, TileHeight) });
+
+            var leftItems = page.Items.Where(i => i.Align == ItemAlign.Left).ToList();
+            var rightItems = page.Items.Where(i => i.Align == ItemAlign.Right).ToList();
+            int count = leftItems.Count + rightItems.Count;
+            int totalWidths = leftItems.Sum(i => Math.Max(20, i.Width)) + rightItems.Sum(i => Math.Max(20, i.Width));
+            int gaps = Gap * Math.Max(0, count - 1);
+
+            double scale = 1.0;
+            if (totalWidths > 0 && totalWidths + gaps > contentWidth)
             {
-                int w = Math.Max(20, item.Width);
+                scale = (contentWidth - gaps) / (double)totalWidths;
+                if (scale < 0.05) scale = 0.05;
+            }
+
+            int ScaledWidth(BarItem item) => Math.Max(20, (int)Math.Floor(Math.Max(20, item.Width) * scale));
+
+            int x = contentLeft;
+            foreach (var item in leftItems)
+            {
+                int w = ScaledWidth(item);
                 tiles.Add(new Tile { Item = item, Rect = new Rectangle(x, TileTop, w, TileHeight) });
                 x += w + Gap;
             }
 
-            var right = page.Items.Where(i => i.Align == ItemAlign.Right).ToList();
-            int total = right.Sum(i => Math.Max(20, i.Width)) + Gap * Math.Max(0, right.Count - 1);
-            int rx = W - Margin - total;
-            foreach (var item in right)
+            var rightWidths = rightItems.Select(ScaledWidth).ToList();
+            int rightTotal = rightWidths.Sum() + Gap * Math.Max(0, rightItems.Count - 1);
+            int rx = contentRight - rightTotal;
+            for (int i = 0; i < rightItems.Count; i++)
             {
-                int w = Math.Max(20, item.Width);
-                tiles.Add(new Tile { Item = item, Rect = new Rectangle(rx, TileTop, w, TileHeight) });
-                rx += w + Gap;
+                tiles.Add(new Tile { Item = rightItems[i], Rect = new Rectangle(rx, TileTop, rightWidths[i], TileHeight) });
+                rx += rightWidths[i] + Gap;
             }
 
             return tiles;

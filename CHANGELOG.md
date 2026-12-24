@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-25 (v1.0.2)
+
+### TouchBarStudio for T1
+
+- **常驻 Esc 键**：`Renderer.Layout` 在每个页面最左侧固定渲染 110px 的 `Esc` 键（`Hotkey=esc`），不写入 `config.json` 页面列表；所有页面（Main/Media/Edit/System/More/Fn/自定义页）以及自动切页都始终显示，点击发送系统 Esc。
+- **布局自适应**：为左侧 Esc 预留 110px + 间距；当页面内容总宽度超出剩余区域（如 Main、Fn）时按比例缩小 tile 宽度，避免挤出屏幕。
+- `Fn` 页恢复为 12 个 F1–F12 键（不再放页内 Esc；旧配置中自动加入的页内 Esc 会被清理）；`EnsureFnPage` 仍负责自动创建 Fn 页。
+
 ## 2026-12-25 (v1.0.1)
 
 ### TouchBarStudio for T1

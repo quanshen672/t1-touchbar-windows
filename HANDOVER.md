@@ -279,7 +279,15 @@ python tools\t1_frame_test.py 2170 60 0 0 0  # 清黑
 - 本机配置额外在 `More` 页加入 `Page:System` 入口，Touch Bar 上路径为 `Main → More → System`；
 - 实测：用户拖动「Touch Bar 亮度」滑块正常变暗/变亮，设置可保存。
 
-### 8.3 已知边界 / 后续
+### 8.3 v1.0.2：常驻 Esc
+
+- 需求：用户要求 Touch Bar 的 Esc 常驻；`Esc` 不应只属于 Fn 页或某个页面；
+- 实现：`Renderer.Layout` 维护一个静态 `EscItem`（`Hotkey=esc`, `Label="Esc"`, `Width=110`），每次布局都在 `Margin` 处先添加它，不写入 `config.json`；
+- 为 Esc 预留 `EscWidth + Gap` 后，对页面左右对齐项计算可用宽度；当总宽度超过剩余空间时等比缩放每个 tile 宽度（下限 20px），Main/Fn 等满宽页面自动紧缩；
+- 触摸命中直接使用含 Esc 的 `_tiles`，点击会走 `Activate` 的 `Hotkey` 分支发送 Esc；编辑器列表仍只显示页面自身项目；
+- `Fn` 页只保留 F1–F12（170px 基准宽度，布局自动缩放）；`EnsureFnPage` 会移除旧版自动加入的页内 Esc 并恢复宽度。
+
+### 8.4 已知边界 / 后续
 
 - 屏幕亮度 `ItemType.Brightness` 仍走 Windows WMI（`root\wmi` 的 `WmiMonitorBrightnessMethods`）；本机读取 `CurrentBrightness=0`，Boot Camp 下是否真正生效需实测，若不生效需要改用 Boot Camp/Apple 亮度接口或改发亮度键；
 - Fn 切页依赖原厂 `AppleSPIKeyboard.sys`；若替换/禁用该驱动则 Fn 事件停止；

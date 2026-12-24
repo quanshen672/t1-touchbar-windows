@@ -140,6 +140,19 @@ namespace TouchBarStudio
             if (existing != null)
             {
                 _fnPage = existing;
+                // Older builds put a per-page Esc button here; Esc is now a permanent leftmost key rendered on every page.
+                var escItems = existing.Items.Where(i => i.Type == ItemType.Hotkey && string.Equals(i.Hotkey, "esc", StringComparison.OrdinalIgnoreCase)).ToList();
+                if (escItems.Count > 0)
+                {
+                    foreach (var item in escItems) existing.Items.Remove(item);
+                    bool defaultFn = existing.Items.Count == 12 && existing.Items.All(i =>
+                        i.Type == ItemType.Hotkey && i.Hotkey != null && i.Hotkey.StartsWith("f", StringComparison.OrdinalIgnoreCase));
+                    if (defaultFn)
+                    {
+                        foreach (var item in existing.Items) item.Width = 170;
+                    }
+                    _cfg.Save();
+                }
                 return;
             }
 
