@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>TouchBarStudio</RootNamespace>
+    <AssemblyName>TouchBarStudio</AssemblyName>
+    <ApplicationIcon>Assets\TouchBarStudio.ico</ApplicationIcon>
+    <Version>0.3.0</Version>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+    <Authors>Aibek Malikov</Authors>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HidSharp" Version="2.1.0" />
+    <PackageReference Include="System.Management" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reuse the driver IOCTL / device discovery code from the existing Interop project. -->
+    <Compile Include="..\DFRDisplayUm.Interop\Interop\*.cs" LinkBase="Interop" />
+    <Content Include="Assets\TouchBarStudio.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

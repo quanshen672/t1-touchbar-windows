@@ -1,0 +1,14 @@
+test_bounded_retry_accepts_expected_reply_after_stale_messages (__main__.T1ProtocolTests.test_bounded_retry_accepts_expected_reply_after_stale_messages) ... ok
+test_frame_rejects_bad_arguments_without_touching_buffer (__main__.T1ProtocolTests.test_frame_rejects_bad_arguments_without_touching_buffer) ... ok
+test_frame_roundtrip_layout (__main__.T1ProtocolTests.test_frame_roundtrip_layout) ... ok
+test_ginf_geometry_validation (__main__.T1ProtocolTests.test_ginf_geometry_validation) ... ok
+test_ginf_rejects_wrong_key_depth_format_and_lengths (__main__.T1ProtocolTests.test_ginf_rejects_wrong_key_depth_format_and_lengths) ... ok
+test_initialization_requests (__main__.T1ProtocolTests.test_initialization_requests) ... ok
+test_sizes_align_to_16_and_reject_overflows (__main__.T1ProtocolTests.test_sizes_align_to_16_and_reject_overflows) ... ok
+test_t1_does_not_require_t2_response_header_revision_fields (__main__.T1ProtocolTests.test_t1_does_not_require_t2_response_header_revision_fields) ... ok
+test_udcl_accepts_stale_t1_timestamp_but_checks_shape_and_key (__main__.T1ProtocolTests.test_udcl_accepts_stale_t1_timestamp_but_checks_shape_and_key) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.091s
+
+OK

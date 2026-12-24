@@ -1,0 +1,80 @@
+; T1 variant of the UMDF 2 display function (prototype, not hardware-verified).
+; WARNING: MI_03 is the display interface ONLY in USB configuration 2.
+; In the stock configuration 1 the same MI_03 is the working Apple HID
+; collection (ambient light / input). Do not install this INF while the
+; device is in configuration 1; bind it only during a rollback-protected
+; test window after the composite device has been switched to configuration 2.
+; The composite parent is installed separately (DFRUsbCcgp.inf).
+[Version]
+Signature="$WINDOWS NT$"
+Class=USBDevice
+ClassGuid={88BAE032-5A81-49f0-BC3D-A4FF138216D6}
+Provider=%ManufacturerName%
+CatalogFile=DFRDisplayUmdf.cat
+DriverVer=12/24/2026,2.7.0.0
+PnpLockdown=1
+
+[DestinationDirs]
+DisplayDriverCopy=12,UMDF
+
+[SourceDisksNames]
+1=%DiskName%
+
+[SourceDisksFiles]
+DFRDisplayUmdf.dll=1
+
+[Manufacturer]
+%ManufacturerName%=Standard,NTamd64.10.0,NTarm64.10.0
+
+[Standard.NTamd64.10.0]
+%DeviceDesc%=Display_Install,USB\VID_05AC&PID_8600&MI_03
+
+[Standard.NTarm64.10.0]
+%DeviceDesc%=Display_Install,USB\VID_05AC&PID_8600&MI_03
+
+[Display_Install.NT]
+CopyFiles=DisplayDriverCopy
+
+[Display_Install.NT.HW]
+AddReg=DisplayHardware
+
+[DisplayHardware]
+; UMDF has no WdfDeviceInitSetDeviceType. Keep the existing IOCTL device type.
+HKR,,DeviceType,0x00010001,0x8086
+
+[Display_Install.NT.Services]
+AddService=WUDFRd,0x000001fa,WUDFRd_Service
+
+[WUDFRd_Service]
+DisplayName=%ReflectorName%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%12%\WUDFRd.sys
+
+[Display_Install.NT.Wdf]
+UmdfService=DFRDisplayUmdf,DisplayUmdf_Service
+UmdfServiceOrder=DFRDisplayUmdf
+UmdfDispatcher=NativeUSB
+; Allow the existing Apple keyboard kernel driver to send Fn notifications.
+UmdfKernelModeClientPolicy=AllowKernelModeClients
+UmdfFileObjectPolicy=AllowNullAndUnknownFileObjects
+
+[DisplayUmdf_Service]
+UmdfLibraryVersion=2.15.0
+ServiceBinary=%12%\UMDF\DFRDisplayUmdf.dll
+
+[DisplayDriverCopy]
+DFRDisplayUmdf.dll
+
+[Strings]
+ManufacturerName="DFRDisplay UMDF Project"
+DiskName="Touch Bar UMDF Display Driver"
+DeviceDesc="Touch Bar Display (UMDF 2)"
+ReflectorName="Windows Driver Foundation - User-mode Driver Framework Reflector"
+
+
+
+
+
+

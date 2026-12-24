@@ -1,0 +1,43 @@
+; Optional Apple composite parent configuration; not needed when MI_01 exists.
+[Version]
+Signature="$WINDOWS NT$"
+Class=USB
+ClassGuid={36FC9E60-C465-11CF-8056-444553540000}
+Provider=%ManufacturerName%
+CatalogFile=DFRUsbCcgp.cat
+DriverVer=11/28/2026,2.0.0.0
+PnpLockdown=1
+
+[Manufacturer]
+%ManufacturerName%=Standard,NTamd64.10.0,NTarm64.10.0
+
+[Standard.NTamd64.10.0]
+%DeviceDesc%=Composite_Install,USB\VID_05AC&PID_8302
+%DeviceDesc%=Composite_Install,USB\VID_05AC&PID_8600
+
+[Standard.NTarm64.10.0]
+%DeviceDesc%=Composite_Install,USB\VID_05AC&PID_8302
+%DeviceDesc%=Composite_Install,USB\VID_05AC&PID_8600
+
+[Composite_Install.NT]
+Include=usb.inf
+Needs=Composite.Dev.NT
+
+[Composite_Install.NT.Services]
+Include=usb.inf
+Needs=Composite.Dev.NT.Services
+
+[Composite_Install.NT.HW]
+AddReg=CompositeHardware
+
+[CompositeHardware]
+HKR,,FriendlyName,,%DeviceDesc%
+; OriginalConfigurationValue is a zero-based USB configuration index:
+;   0 = configuration 1 (stock), 1 = configuration 2 (T1 display config), 2 = configuration 3.
+; Value 1 selects configuration 2, whose 8 interfaces (MI_00 merges interfaces 0+1) match
+; T1Bridge t1_cfgsel: interface 3 is USB_CLASS_AUDIO_VIDEO (0x10) with Bulk 0x85/0x02.
+HKR,,OriginalConfigurationValue,0x00010001,1
+
+[Strings]
+ManufacturerName="DFRDisplay UMDF Project"
+DeviceDesc="iBridge Display Composition Device"

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|ARM64"><Configuration>Debug</Configuration><Platform>ARM64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64"><Configuration>Release</Configuration><Platform>ARM64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3258BF33-D29D-4EBF-8DC6-1B591AF3281A}</ProjectGuid>
+    <RootNamespace>DFRDisplayUmdf</RootNamespace>
+    <WindowsTargetPlatformVersion>$(LatestTargetPlatformVersion)</WindowsTargetPlatformVersion>
+    <UMDF_VERSION_MAJOR>2</UMDF_VERSION_MAJOR>
+    <UMDF_VERSION_MINOR>15</UMDF_VERSION_MINOR>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <DriverType>UMDF</DriverType>
+    <PlatformToolset>WindowsUserModeDriver10.0</PlatformToolset>
+    <DriverTargetPlatform>Desktop</DriverTargetPlatform>
+    <TargetVersion>Windows10</TargetVersion>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)' != 'Debug'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>DFRDisplayUmdf</TargetName>
+    <OutDir>$(ProjectDir)..\..\build\DFRDisplayUmdf\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)..\..\intermediate\DFRDisplayUmdf\$(Platform)\$(Configuration)\</IntDir>
+    <DebuggerFlavor>DbgengUserDebugger</DebuggerFlavor>
+    <SignMode>Off</SignMode>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\..\t1-protocol;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0A00;T1_PROTOCOL_WITH_CRT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <WarningLevel>Level4</WarningLevel>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <WppEnabled>true</WppEnabled>
+      <WppKernelMode>false</WppKernelMode>
+      <WppRecorderEnabled>true</WppRecorderEnabled>
+      <WppScanConfigurationData>include\Trace.h</WppScanConfigurationData>
+      <WppGenerateUsingTemplateFile>{um-default.tpl}*.tmh</WppGenerateUsingTemplateFile>
+      <WppPreprocessorDefinitions>ENABLE_WPP_RECORDER=1;WPP_MACRO_USE_KM_VERSION_FOR_UM=1</WppPreprocessorDefinitions>
+    </ClCompile>
+    <Link><AdditionalDependencies>ntdll.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+    <ResourceCompile><AdditionalIncludeDirectories>$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="DebugUtils.c" />
+    <ClCompile Include="Device.c" />
+    <ClCompile Include="DfrDisplay.c" />
+    <ClCompile Include="DfrProtocol.c" />
+    <ClCompile Include="DfrTransport.c" />
+    <ClCompile Include="Driver.c" />
+    <ClCompile Include="Queue.c" />
+    <ClCompile Include="T1UmdfTransport.c" />
+    <ClCompile Include="..\..\t1-protocol\T1Protocol.c" />
+    <ClCompile Include="..\..\t1-protocol\T1Display.c" />
+    <Inf Include="DFRDisplayUmdf.inf" />
+    <Inf Include="DFRUsbCcgp.inf" />
+    <ResourceCompile Include="Resource.rc" />
+    <FilesToPackage Include="$(TargetPath)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\Device.h" />
+    <ClInclude Include="include\Dfr.h" />
+    <ClInclude Include="include\DFRHostIo.h" />
+    <ClInclude Include="include\Driver.h" />
+    <ClInclude Include="include\Public.h" />
+    <ClInclude Include="include\Queue.h" />
+    <ClInclude Include="include\resource.h" />
+    <ClInclude Include="include\Trace.h" />
+    <ClInclude Include="..\..\t1-protocol\T1Protocol.h" />
+    <ClInclude Include="..\..\t1-protocol\T1Display.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

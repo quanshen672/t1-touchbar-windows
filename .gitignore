@@ -1,0 +1,28 @@
+# Build outputs
+bin/
+obj/
+build/
+intermediate/
+*.log
+!docs/*.log
+*.pdb
+*.exp
+*.lib
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# Python
+__pycache__/
+*.pyc
+
+# Local/private artifacts
+backup/
+upstream/
+*.pfx
+*.pvk
+*.key
+*.cer
+*.cat

@@ -1,0 +1,91 @@
+{
+  "scope": "USB descriptors via hub IOCTLs (read-only)",
+  "t1_devices": [
+    {
+      "hub": "\\\\?\\usb#root_hub30#4&31789dfb&0&0#{f18a0e88-c30c-11d0-8815-00a0c906bed8}",
+      "port": 3,
+      "current_configuration_value": 1,
+      "speed": 2,
+      "device_address": 768,
+      "b_num_configurations": 3,
+      "bcd_device": "0x0101",
+      "configurations": [
+        {
+          "wTotalLength": 469,
+          "interfaces": [
+            {
+              "number": 0,
+              "alt": 0,
+              "class": 14,
+              "subclass": 1,
+              "protocol": 0,
+              "endpoints": []
+            },
+            {
+              "number": 1,
+              "alt": 0,
+              "class": 14,
+              "subclass": 2,
+              "protocol": 0,
+              "endpoints": [
+                {
+                  "address": "0x81",
+                  "direction": "IN",
+                  "number": 1,
+                  "transfer": "bulk",
+                  "max_packet": 512
+                }
+              ]
+            },
+            {
+              "number": 2,
+              "alt": 0,
+              "class": 3,
+              "subclass": 1,
+              "protocol": 1,
+              "endpoints": [
+                {
+                  "address": "0x83",
+                  "direction": "IN",
+                  "number": 3,
+                  "transfer": "interrupt",
+                  "max_packet": 64
+                }
+              ]
+            },
+            {
+              "number": 3,
+              "alt": 0,
+              "class": 3,
+              "subclass": 0,
+              "protocol": 1,
+              "endpoints": [
+                {
+                  "address": "0x85",
+                  "direction": "IN",
+                  "number": 5,
+                  "transfer": "interrupt",
+                  "max_packet": 1024
+                }
+              ]
+            }
+          ],
+          "b_configuration_value": 1,
+          "index": 0
+        }
+      ],
+      "config_errors": [
+        {
+          "index": 1,
+          "w_index": 1033,
+          "winerror": 31
+        },
+        {
+          "index": 2,
+          "w_index": 1033,
+          "winerror": 31
+        }
+      ]
+    }
+  ]
+}
