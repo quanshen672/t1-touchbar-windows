@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 
 namespace TouchBarStudio
 {
-    public enum ItemType { App, Media, Hotkey, Command, Url, Clock, Text, Page, LockScreen, Brightness, Volume, Scrubber, MicMute, Battery, Clipboard, Calc, CalcDisplay, Wifi, Bluetooth }
+    public enum ItemType { App, Media, Hotkey, Command, Url, Clock, Text, Page, LockScreen, Brightness, Volume, Scrubber, MicMute, Battery, Clipboard, Calc, CalcDisplay, Wifi, Bluetooth, TouchBarBrightness }
 
     public enum MediaKey { PlayPause, Next, Previous, Mute, VolumeUp, VolumeDown }
 
@@ -110,6 +110,8 @@ namespace TouchBarStudio
         public string Language { get; set; } = "auto";
         public bool AutoSwitchPages { get; set; } = true;
         public bool AutoContextPages { get; set; } = true;
+        /// <summary>Software brightness of the Touch Bar panel itself (0-100), applied when rendering a frame.</summary>
+        public int TouchBarBrightness { get; set; } = 100;
         public Color BarBackground { get; set; } = Color.Black;
 
         static readonly JsonSerializerOptions Options = new JsonSerializerOptions
@@ -240,6 +242,7 @@ namespace TouchBarStudio
                 var page = new BarPage { Name = "System" };
                 page.Items.Add(Back("Main"));
                 page.Items.Add(new BarItem { Type = ItemType.Brightness, Label = "", Width = 380 });
+                page.Items.Add(new BarItem { Type = ItemType.TouchBarBrightness, Label = "", Width = 300 });
                 page.Items.Add(new BarItem { Type = ItemType.Volume, Label = "", Width = 380 });
                 page.Items.Add(new BarItem { Type = ItemType.MicMute, Label = Loc.T("Mic"), Width = 150 });
                 page.Items.Add(Key("Screenshot", "win+shift+s", 170));

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25 (v1.0.1)
+
+### TouchBarStudio for T1
+
+- **Fn 临时切页**：新增 `FnKeyMonitor.cs`，后台监听 `\\.\AppleDFR` 的 `IOCTL_DFR_QUERY_FN_KEY`（Apple 原厂 `AppleSPIKeyboard.sys` 会把 Fn 按下/松开经 `IOCTL_DFR_KBD_FN_PRESSED/RELEASED` 发给 DFR 驱动）；按住物理 Fn 时自动切到 `Fn` 页（F1–F12），松开恢复原页面；`EnsureFnPage` 首次启动自动创建并保存 `Fn` 页；Fn 按住期间暂停自动上下文切页。
+- **Touch Bar 自身亮度**：新增 `ItemType.TouchBarBrightness` 与 `AppConfig.TouchBarBrightness`；`Renderer.Render` 在输出帧前按 0–100% 软件压暗，`System` 页默认加入 300px 滑块；拖动实时生效并保存到 `config.json`；编辑器右键菜单新增「Touch Bar 亮度滑块」。
+- 默认 `System` 预设页包含 Touch Bar 亮度滑块；本机配置额外在 `More` 页加入 `System` 入口（Main → More → System）。
+- 实机验证：Fn 按下/松开切页与恢复、F1–F12 按钮、Touch Bar 亮度滑块拖动均通过；模拟 IOCTL 与物理 Fn 双重验证。
+- 说明：屏幕亮度仍使用原 WMI `Brightness` 滑块，本机 WMI 当前读数 0，Boot Camp 下可能不生效，待后续处理。
+
 ## 2026-12-25
 
 ### TouchBarStudio for T1

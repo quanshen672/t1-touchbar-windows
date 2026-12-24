@@ -109,10 +109,21 @@ namespace TouchBarStudio
 
         public Bitmap Render(AppConfig cfg, List<Tile> tiles, int pressedIndex)
         {
+            SystemState.TouchBarBrightness = Math.Max(0, Math.Min(100, cfg.TouchBarBrightness));
             _graphics.Clear(Color.FromArgb(255, cfg.BarBackground));
             for (int i = 0; i < tiles.Count; i++)
             {
                 DrawTile(_graphics, tiles[i], i == pressedIndex);
+            }
+
+            // Software dimming of the Touch Bar panel itself: veil the finished frame with black.
+            if (SystemState.TouchBarBrightness < 100)
+            {
+                int alpha = (int)Math.Round(255 * (100 - SystemState.TouchBarBrightness) / 100.0);
+                using (var veil = new SolidBrush(Color.FromArgb(alpha, 0, 0, 0)))
+                {
+                    _graphics.FillRectangle(veil, 0, 0, W, H);
+                }
             }
 
             return _frame;
@@ -144,6 +155,10 @@ namespace TouchBarStudio
                 case ItemType.Brightness:
                     DrawSlider(g, tile, "\uE706", SystemState.BrightnessSupported ? SystemState.BrightnessPct : -1,
                         Loc.T("Not supported"), string.IsNullOrEmpty(item.Label) ? Loc.T("Brightness") : item.Label);
+                    return;
+                case ItemType.TouchBarBrightness:
+                    DrawSlider(g, tile, "\uE706", SystemState.TouchBarBrightness,
+                        Loc.T("Not supported"), string.IsNullOrEmpty(item.Label) ? Loc.T("Touch Bar brightness") : item.Label);
                     return;
                 case ItemType.Volume:
                     DrawSlider(g, tile, SystemState.Muted ? "\uE74F" : "\uE767", SystemState.VolumePct,

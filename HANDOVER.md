@@ -1,4 +1,4 @@
-> **历史交接文档（2026-12-24 夜间至 2026-12-25 凌晨）**。最新项目说明、适用范围与注意事项请以 [README.md](./README.md) 与 [SCOPE_AND_CAVEATS.md](./SCOPE_AND_CAVEATS.md) 为准。
+> **历史交接文档（2026-12-24 夜间至 2026-12-25 凌晨）**。最新项目说明、适用范围与注意事项请以 [README.md](./README.md) 与 [SCOPE_AND_CAVEATS.md](./SCOPE_AND_CAVEATS.md) 为准；v1.0.1 的 Fn 切页与 Touch Bar 亮度更新见文末第 8 节和 [CHANGELOG.md](./CHANGELOG.md)。
 
 # T1 Touch Bar Windows 驱动研究 — 交接文档
 
@@ -253,3 +253,34 @@ python tools\t1_frame_test.py 2170 60 0 0 0  # 清黑
    `certutil -delstore TrustedPublisher 631F16A14D15828D95854B3834D1EBF13D4D0577`；
 7. 重启；核对 Apple 设备问题数 0、复合父设备 `oem42.inf`、无 `OriginalConfigurationValue`、
    配置 1 的 MI_00/02/03 全部 OK 且 MI_02 驱动为 oem59 AppleDFR。
+
+---
+
+## 8. 2026-12-25 追加：v1.0.1（Fn 切页 + Touch Bar 亮度）
+
+### 8.1 Fn 键临时切页
+
+- 通道：`AppleSPIKeyboard.sys`（硬件 `SPI\VID_05AC&PID_0278&MI_01`）在 Fn 按下/松开时向 `\\.\AppleDFR` 发送 `IOCTL_DFR_KBD_FN_PRESSED (0xb4042404)` / `IOCTL_DFR_KBD_FN_RELEASED (0xb4042408)`；
+- 自研显示驱动 `DFRDisplayUmdf` 已内置 Fn 状态队列，用户态通过 `IOCTL_DFR_QUERY_FN_KEY (0x80866010)` 读取 1 字节状态（`01` 按下 / `00` 松开），**无需改驱动**；
+- `TouchBarStudio/FnKeyMonitor.cs`：后台线程打开 `\\.\AppleDFR`，循环下发查询 IOCTL，失败时 500–1500ms 自动重连（覆盖睡眠/唤醒/设备重启）；
+- `MainForm.cs`：
+  - 启动时 `EnsureFnPage()` 查找或自动创建 `Fn` 页（12 个 `Hotkey` 项 F1–F12，`Hotkey=f1..f12`，`Width=170`），并 `Save()` 到 `%APPDATA%\TouchBarStudio\config.json`；
+  - `ApplyFnState(true)` 记录当前页并 `SelectPage(_fnPage)`；`ApplyFnState(false)` 仍在 Fn 页时恢复原页；
+  - Fn 按住期间跳过 `AutoSwitchPage()`，避免自动上下文切页打断；关闭窗口时 `_fnMonitor.Dispose()`。
+- 实测：模拟 Fn IOCTL 下拉 12 项、松开恢复 10 项；用户物理 Fn 键实测切页与恢复均正常，F1–F12 点击有效。
+
+### 8.2 Touch Bar 自身亮度（软件调光）
+
+- 根因：T1 DFR USB 协议/现有驱动未实现独立的 OLED 亮度/背光命令；但 Touch Bar 的显示内容完全由主机逐帧发送，可以在应用层压暗；
+- `Config.cs`：`ItemType.TouchBarBrightness` 枚举 + `AppConfig.TouchBarBrightness`（默认 100）；默认 `System` 预设页加入 300px 滑块；
+- `Renderer.cs`：`Render()` 在绘制完所有 tile 后按 `TouchBarBrightness` 用黑色半透明覆盖层压暗整帧（0% 全黑、100% 原始）；`DrawTile` 用滑块控件绘制该条目；
+- `MainForm.cs`：滑块拖动（`IsDraggable` / `ApplyDrag`）实时更新 `SystemState.TouchBarBrightness` 与 `_cfg.TouchBarBrightness`，松开保存；右键菜单新增「Touch Bar 亮度滑块」；
+- `Loc.cs`：补充简体中文/俄语/吉尔吉斯语字符串；
+- 本机配置额外在 `More` 页加入 `Page:System` 入口，Touch Bar 上路径为 `Main → More → System`；
+- 实测：用户拖动「Touch Bar 亮度」滑块正常变暗/变亮，设置可保存。
+
+### 8.3 已知边界 / 后续
+
+- 屏幕亮度 `ItemType.Brightness` 仍走 Windows WMI（`root\wmi` 的 `WmiMonitorBrightnessMethods`）；本机读取 `CurrentBrightness=0`，Boot Camp 下是否真正生效需实测，若不生效需要改用 Boot Camp/Apple 亮度接口或改发亮度键；
+- Fn 切页依赖原厂 `AppleSPIKeyboard.sys`；若替换/禁用该驱动则 Fn 事件停止；
+- 按住 Fn 进睡眠再唤醒、Fn+F1 是否同时触发物理 F1 双输入等边界仍建议回归验证。

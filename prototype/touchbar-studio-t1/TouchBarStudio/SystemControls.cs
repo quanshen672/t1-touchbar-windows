@@ -16,6 +16,7 @@ namespace TouchBarStudio
         public static bool Muted;
         public static int BrightnessPct = -1;
         public static bool BrightnessSupported = true;
+        public static int TouchBarBrightness = 100;
         public static int MicMuted = -1; // -1 unknown, 0 live, 1 muted
 
         /// <summary>While the user drags on the timeline: 0..1, otherwise -1.</summary>

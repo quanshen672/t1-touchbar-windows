@@ -120,6 +120,8 @@ namespace TouchBarStudio
             A(d, "Switch to page", "Переход на страницу", "Баракка өтүү");
             A(d, "Lock screen", "Блокировка экрана", "Экранды кулпулоо");
             A(d, "Brightness slider", "Ползунок яркости", "Жарыктык жылдырмасы");
+            A(d, "Touch Bar brightness slider", "Ползунок яркости Touch Bar", "Touch Bar жарыктык жылдырмасы");
+            A(d, "Touch Bar brightness", "Яркость Touch Bar", "Touch Bar жарыктыгы");
             A(d, "Volume slider", "Ползунок громкости", "Үн жылдырмасы");
             A(d, "Media timeline (scrubber)", "Таймлайн медиа (перемотка)", "Медиа таймлайн (алдыга-артка)");
             A(d, "Microphone mute", "Отключение микрофона", "Микрофонду өчүрүү");
@@ -311,6 +313,8 @@ namespace TouchBarStudio
             Z(d, "Switch to page", "切换到页面");
             Z(d, "Lock screen", "锁定屏幕");
             Z(d, "Brightness slider", "亮度滑块");
+            Z(d, "Touch Bar brightness slider", "Touch Bar 亮度滑块");
+            Z(d, "Touch Bar brightness", "Touch Bar 亮度");
             Z(d, "Volume slider", "音量滑块");
             Z(d, "Media timeline (scrubber)", "媒体进度条（拖动）");
             Z(d, "Microphone mute", "麦克风静音");

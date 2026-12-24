@@ -14,6 +14,8 @@
 | 触摸输入 | ✅ 已实机验证 | 配置 2 下 `MI_02` 交给系统 inbox `HidUsb`，暴露 53 字节 HID digitizer；单指/双指触摸、点击、拖动均验证 |
 | S3 睡眠/唤醒 | ✅ 已实机验证 | 睡前 `D0Exit` 发 park（CLRD×2 + HID SET_REPORT + CLRD），唤醒 `D0Entry` rearm（clear halt + GINF/REDY/CLRD + 黑帧清屏）；设备重启/禁用（`D3Final`）跳过 park |
 | TouchBarStudio | ✅ 已实机验证 | 已适配 T1（PID 0x8600 + 53 字节 digitizer 过滤）、简体中文界面、托盘图标、单实例重开、开机自启与设置勾选反馈 |
+| Fn 键临时切页 | ✅ 已实机验证 | Apple 原厂 `AppleSPIKeyboard.sys` 把 Fn 按下/松开事件发给 `\\.\AppleDFR`；`FnKeyMonitor` 用 `IOCTL_DFR_QUERY_FN_KEY` 监听，按住 Fn 临时切到 `Fn` 页（F1–F12），松开恢复原页面 |
+| Touch Bar 自身亮度 | ✅ 已实机验证 | `System` 页新增「Touch Bar 亮度」滑块（0–100%），在渲染帧时做软件调光并保存到 `config.json` 的 `TouchBarBrightness`，不修改驱动/硬件协议 |
 | 协议/状态机离线测试 | ✅ 通过 | `9 + 17 + 14 = 40` 项全过（见 `docs/phase*-test-results.txt`） |
 
 ## 适用范围
@@ -29,7 +31,7 @@
 
 - 其他 T1 机型（MacBookPro13,2 / 13,3 / 14,2）理论同平台但**未实机验证**；T2 机型、Apple Silicon Mac、macOS / Boot Camp 原厂配置**不适用**；
 - Touch ID / Apple USB SEP、NCM 虚拟网卡、AAP Server / SerialPort 等 T1 其他功能**不提供**；
-- 休眠（S4）、Fn 键通知、自定义 TouchBarStudio 复杂动作未完整验证；
+- 休眠（S4）、自定义 TouchBarStudio 复杂动作未完整验证；
 - 不适合作为生产/无人值守环境驱动；Windows 更新、Apple 固件或电源策略变化都可能导致失效。
 
 详见 [SCOPE_AND_CAVEATS.md](./SCOPE_AND_CAVEATS.md)。
@@ -63,7 +65,7 @@
 
 - `prototype/t1-protocol/`：纯 C、无 OS 依赖的 T1 协议/显示状态机/触摸解析 + Python 离线测试（40 项，`T1Protocol.c`、`T1Display.c`、`T1Touch.c`）；
 - `prototype/t1-umdf/`：UMDF 传输回调 `T1UmdfTransport.c`、`D0Entry` rearm / `D0Exit` park（仅 S3）、`DFRDisplayTransferFrameBuffer` 单次发帧 + UDCL、INF 改为匹配 `05ac:8600&MI_03`、手工 MSVC 构建脚本与签名脚本；
-- `prototype/touchbar-studio-t1/`：`TouchInput.cs`（PID 0x8600 + 53 字节 HID 过滤）、`Loc.cs`（161 条简体中文 + 状态提示）、`MainForm.cs`（中文菜单、语言/自启反馈、托盘、单实例显示、自启路径回退）、`Program.cs`（第二次启动用命名事件唤出旧实例）、`Theme.cs`（显示勾选标记）、`Assets/TouchBarStudio.ico`、`DFRDisplayUmdf.inf` 等；
+- `prototype/touchbar-studio-t1/`：`TouchInput.cs`（PID 0x8600 + 53 字节 HID 过滤）、`Loc.cs`（简体中文 + 状态提示）、`MainForm.cs`（中文菜单、语言/自启反馈、托盘、单实例显示、自启路径回退、Fn 页面切换、Touch Bar 亮度滑块）、`Program.cs`（第二次启动用命名事件唤出旧实例）、`Theme.cs`（显示勾选标记）、`FnKeyMonitor.cs`（监听 `\\.\AppleDFR` 的 Fn 按下/松开）、`Config.cs`/`Renderer.cs`/`SystemControls.cs`（Fn 页/软件亮度配置与渲染）、`Assets/TouchBarStudio.ico`、`DFRDisplayUmdf.inf` 等；
 - `tools/`：只读 USB 描述符/HID 探针、发帧测试、触摸探针、触摸→显示闭环演示脚本；
 - `docs/`：配置 2/3 实测、可行性研究、测试记录。
 
@@ -143,11 +145,19 @@ dotnet build TouchBarStudio.csproj -c Release --nologo
 4. 备份并移除 `MI_02` 根键 `LowerFilters = AppleDFR`，重启设备让系统 `HidUsb` 接管触摸；
 5. 运行 `TouchBarStudio.exe`（或 `Run-TouchBarStudio.cmd`），在设置里选择简体中文并按需开启开机自启。
 
+日常使用补充：
+
+- **Fn 临时切页**：按住物理键盘左下角 **Fn**，Touch Bar 切到 `Fn` 页（F1–F12），松开恢复原页面；启动时若无 `Fn` 页会自动创建并保存。Fn 事件依赖 Apple 原厂 `AppleSPIKeyboard.sys` 发给 `\\.\AppleDFR` 的按键通知，`FnKeyMonitor` 在后台监听 `IOCTL_DFR_QUERY_FN_KEY`。
+- **Touch Bar 自身亮度**：Touch Bar 路径 `Main → More → System`（`More` 页需有 `System` 入口；旧配置可在编辑器右键菜单添加「Touch Bar 亮度滑块」），拖动「Touch Bar 亮度」滑块 0–100% 即时生效并自动保存到 `%APPDATA%\TouchBarStudio\config.json` 的 `TouchBarBrightness`。
+- **屏幕亮度**：原有 `Brightness` 滑块走 Windows WMI；本机 Boot Camp 下 WMI 当前读数固定为 0，屏幕亮度控制可能不生效，与 Touch Bar 自身亮度滑块无关。
+
 ## 已知限制
 
 - 只验证了 S3 睡眠/唤醒，**休眠（S4）未验证**（本机休眠被禁用）；
 - 只验证了 x64 构建与 Windows 11 Build 26200；Windows 10/其他版本未实测；
-- Fn 键 IOCTL 兼容路径、自定义更多 TouchBarStudio 动作未完整测试；
+- Fn 键切页依赖 Apple 原厂 `AppleSPIKeyboard.sys` 的按键通知（发给 `\\.\AppleDFR` 的 `IOCTL_DFR_KBD_FN_*`）；若替换/禁用原厂 SPI 键盘驱动，Fn 切页会失效；
+- Touch Bar 亮度是软件渲染调光（压暗 RGB 帧），不是 OLED 面板硬件背光控制；屏幕亮度滑块依赖 WMI，Boot Camp 下可能不生效；
+- 自定义更多 TouchBarStudio 动作未完整测试；
 - 没有实现 NCM、SEP、Touch ID、AAP/Serial 等接口；
 - 驱动未 WHQL 签名，必须自签名/测试签名；
 - 回滚、目录完整性级别、设备管理器未知设备等详见 [SCOPE_AND_CAVEATS.md](./SCOPE_AND_CAVEATS.md)。

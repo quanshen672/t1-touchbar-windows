@@ -36,6 +36,10 @@ namespace TouchBarStudio
         bool _showAllowed;
         bool _trayHintShown;
         int _tick;
+        readonly FnKeyMonitor _fnMonitor = new FnKeyMonitor();
+        BarPage _fnPage;
+        BarPage _pageBeforeFn;
+        bool _fnHeld;
 
         // controls
         readonly List<Control> _containers = new List<Control>();
@@ -100,6 +104,8 @@ namespace TouchBarStudio
 
             BuildUi();
             BuildTray();
+            EnsureFnPage();
+            SystemState.TouchBarBrightness = Math.Max(0, Math.Min(100, _cfg.TouchBarBrightness));
 
             _page = _cfg.Pages[0];
             RebuildPageBar();
@@ -123,6 +129,65 @@ namespace TouchBarStudio
 
             RefreshBar();
             TryConnect();
+
+            _fnMonitor.FnChanged += OnFnChanged;
+            _fnMonitor.Start();
+        }
+
+        void EnsureFnPage()
+        {
+            var existing = _cfg.Pages.FirstOrDefault(p => string.Equals(p.Name, "Fn", StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
+            {
+                _fnPage = existing;
+                return;
+            }
+
+            var page = new BarPage { Name = "Fn" };
+            for (int i = 1; i <= 12; i++)
+            {
+                page.Items.Add(new BarItem
+                {
+                    Type = ItemType.Hotkey,
+                    Label = "F" + i,
+                    Width = 170,
+                    Align = ItemAlign.Left,
+                    Hotkey = "f" + i
+                });
+            }
+            _cfg.Pages.Add(page);
+            _fnPage = page;
+            _cfg.Save();
+        }
+
+        void OnFnChanged(bool pressed)
+        {
+            if (IsDisposed) return;
+            try { BeginInvoke(new Action(() => ApplyFnState(pressed))); } catch { }
+        }
+
+        void ApplyFnState(bool pressed)
+        {
+            if (pressed)
+            {
+                if (_fnHeld) return;
+                _fnHeld = true;
+                _pageBeforeFn = _page;
+                if (_fnPage != null && _cfg.Pages.Contains(_fnPage) && _page != _fnPage)
+                {
+                    SelectPage(_fnPage);
+                }
+            }
+            else
+            {
+                if (!_fnHeld) return;
+                _fnHeld = false;
+                if (_page == _fnPage && _pageBeforeFn != null && _cfg.Pages.Contains(_pageBeforeFn))
+                {
+                    SelectPage(_pageBeforeFn);
+                }
+                _pageBeforeFn = null;
+            }
         }
 
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
@@ -248,6 +313,7 @@ namespace TouchBarStudio
         {
             Theme.Changed -= OnThemeChanged;
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            _fnMonitor.Dispose();
             _timer.Stop();
             SystemState.Media?.Dispose();
             _touch?.Dispose();
@@ -633,6 +699,7 @@ namespace TouchBarStudio
             Add(Loc.T("Lock screen"), ItemType.LockScreen);
             menu.Items.Add(new ToolStripSeparator());
             Add(Loc.T("Brightness slider"), ItemType.Brightness);
+            Add(Loc.T("Touch Bar brightness slider"), ItemType.TouchBarBrightness);
             Add(Loc.T("Volume slider"), ItemType.Volume);
             Add(Loc.T("Media timeline (scrubber)"), ItemType.Scrubber);
             Add(Loc.T("Microphone mute"), ItemType.MicMute);
@@ -979,6 +1046,7 @@ namespace TouchBarStudio
                 case ItemType.Page: item.Label = Loc.T("Page"); item.TargetPage = _page.Name; break;
                 case ItemType.LockScreen: item.Label = Loc.T("Lock"); item.Width = 110; break;
                 case ItemType.Brightness: item.Label = ""; item.Width = 380; break;
+                case ItemType.TouchBarBrightness: item.Label = ""; item.Width = 300; break;
                 case ItemType.Volume: item.Label = ""; item.Width = 380; break;
                 case ItemType.Scrubber: item.Label = ""; item.Width = 1000; break;
                 case ItemType.MicMute: item.Label = Loc.T("Mic"); item.Width = 150; break;
@@ -1158,6 +1226,7 @@ namespace TouchBarStudio
                 case ItemType.Page: return Loc.F("Open page: {0}", item.TargetPage);
                 case ItemType.LockScreen: return Loc.T("Lock screen");
                 case ItemType.Brightness: return Loc.T("Brightness slider");
+                case ItemType.TouchBarBrightness: return Loc.T("Touch Bar brightness slider");
                 case ItemType.Volume: return Loc.T("Volume slider");
                 case ItemType.Scrubber: return Loc.T("Media timeline (scrubber)");
                 case ItemType.MicMute: return Loc.T("Microphone mute");
@@ -1312,7 +1381,7 @@ namespace TouchBarStudio
                 RefreshBar();
             }
 
-            if (_cfg.AutoSwitchPages)
+            if (!_fnHeld && _cfg.AutoSwitchPages)
             {
                 AutoSwitchPage();
             }
@@ -1576,7 +1645,7 @@ namespace TouchBarStudio
 
         static bool IsDraggable(BarItem item)
         {
-            return item.Type == ItemType.Brightness || item.Type == ItemType.Volume || item.Type == ItemType.Scrubber;
+            return item.Type == ItemType.Brightness || item.Type == ItemType.TouchBarBrightness || item.Type == ItemType.Volume || item.Type == ItemType.Scrubber;
         }
 
         void TouchDown(double fraction) => PressAt(BarX(fraction));
@@ -1651,6 +1720,13 @@ namespace TouchBarStudio
                             _lastAction = Loc.T("Brightness control is not available on this display");
                         }
 
+                        break;
+                    case ItemType.TouchBarBrightness:
+                        int tbBrightness = (int)Math.Round(f * 100);
+                        SystemState.TouchBarBrightness = tbBrightness;
+                        _cfg.TouchBarBrightness = tbBrightness;
+                        _lastAction = Loc.F("Touch Bar brightness: {0}%", tbBrightness);
+                        if (final) _cfg.Save();
                         break;
                     case ItemType.Scrubber:
                         var media = SystemState.Media;

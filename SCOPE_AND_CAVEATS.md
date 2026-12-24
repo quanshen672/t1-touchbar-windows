@@ -28,11 +28,14 @@
 | --- | --- | --- |
 | Touch Bar 显示（2170×60 RGB24） | ✅ 已验证 | 列主序、每列自底行向上；UI 方向正确 |
 | 触摸点击 / 拖动 / 双指 | ✅ 已验证 | 通过系统 HID digitizer + TouchBarStudio |
-| TouchBarStudio 默认页面 | ✅ 已验证 | 时钟、亮度、音量、蓝牙、电池、更多页等；简体中文 |
+| TouchBarStudio 默认页面 | ✅ 已验证 | 时钟、亮度、音量、蓝牙、电池、更多页等；简体中文；System 页含 Touch Bar 亮度滑块 |
+| Fn 键临时切页（`IOCTL_DFR_KBD_FN_*` / `QUERY_FN_KEY`） | ✅ 已验证 | 按住 Fn 临时显示 F1–F12 页，松开恢复；依赖 Apple 原厂 `AppleSPIKeyboard.sys` |
+| Touch Bar 自身亮度（软件调光） | ✅ 已验证 | 0–100% 压暗 RGB 帧，写入 `config.json`；非硬件背光控制 |
+| 屏幕亮度滑块（WMI） | ⚠️ 存疑 | 本机 WMI `CurrentBrightness` 读回 0，Boot Camp 下可能不生效 |
 | S3 睡眠 / 唤醒 | ✅ 已验证 | park → rearm，唤醒后屏幕恢复 |
 | 设备重启 / 禁用 | ✅ 已验证 | `pnputil /restart-device`，D3Final 跳过 park |
 | 休眠（S4） | ❌ 未验证 | 测试机休眠被禁用，不保证 |
-| Fn 键通知（`IOCTL_DFR_KBD_FN_*`） | ❌ 未验证 | 保留上游兼容 IOCTL，未实机确认 |
+| Fn 键通知（`IOCTL_DFR_KBD_FN_*`） | ✅ 已验证 | 原厂 SPI 键盘驱动发送、自研 DFR 驱动排队、TouchBarStudio `FnKeyMonitor` 消费 |
 | TouchBarStudio 自定义复杂动作 | ⚠️ 部分 | 默认页面、点击、滑块拖动已验证；更多第三方动作未逐一测 |
 | NCM / SEP / Touch ID / 音频 / 摄像头 | ❌ 不实现 | 与本项目显示/触摸链路无关 |
 | WHQL / 公开受信签名 | ❌ 无 | 使用自签名开发证书，见下文 |
