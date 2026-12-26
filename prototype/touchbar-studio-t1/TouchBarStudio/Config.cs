@@ -125,37 +125,76 @@ namespace TouchBarStudio
 
         public static string FilePath => System.IO.Path.Combine(Dir, "config.json");
 
+        internal string RecoveryNotice { get; private set; }
+        internal event Action<string> SaveFailed;
+        bool readOnly;
+
+        static AppConfig ReadValid(string path)
+        {
+            var cfg = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(path), Options);
+            if (cfg?.Pages == null || cfg.Pages.Count == 0 ||
+                cfg.Pages.Exists(page => page == null || string.IsNullOrWhiteSpace(page.Name) ||
+                    page.Items == null || page.Items.Exists(item => item == null)))
+                throw new InvalidDataException("Invalid Touch Bar pages");
+            return cfg;
+        }
+
         public static AppConfig Load()
         {
             try
             {
-                if (File.Exists(FilePath))
+                Directory.CreateDirectory(Dir);
+                try { return ReadValid(FilePath); }
+                catch (FileNotFoundException) { if (!File.Exists(FilePath + ".bak")) return CreateDefault(); }
+                catch (Exception ex) when (ex is JsonException || ex is InvalidDataException ||
+                    ex is FormatException || ex is ArgumentException || ex is InvalidOperationException || ex is OverflowException)
                 {
-                    var cfg = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(FilePath), Options);
-                    if (cfg != null && cfg.Pages != null && cfg.Pages.Count > 0)
-                    {
-                        return cfg;
-                    }
+                    File.Move(FilePath, FilePath + ".invalid-" + Guid.NewGuid().ToString("N"));
                 }
-            }
-            catch
-            {
-                // Broken config: fall back to defaults. The broken file is overwritten on the next save.
-            }
 
-            return CreateDefault();
+                AppConfig recovered;
+                try { recovered = ReadValid(FilePath + ".bak"); }
+                catch (Exception)
+                {
+                    recovered = CreateDefault();
+                    recovered.RecoveryNotice = "配置缺失或损坏，已加载默认设置。请检查 " + Dir;
+                    return recovered;
+                }
+                recovered.RecoveryNotice = "已从 config.json.bak 恢复配置。请检查 " + Dir;
+                recovered.Save();
+                return recovered;
+            }
+            catch (Exception ex)
+            {
+                var fallback = CreateDefault();
+                fallback.readOnly = true;
+                fallback.RecoveryNotice = "配置读取失败，本次仅使用临时设置。" + ex.Message;
+                return fallback;
+            }
         }
 
         public void Save()
         {
+            if (readOnly) return;
+            string temp = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 Directory.CreateDirectory(Dir);
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Options));
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    JsonSerializer.Serialize(stream, this, Options);
+                    stream.Flush(true);
+                }
+                if (File.Exists(FilePath)) File.Replace(temp, FilePath, FilePath + ".bak");
+                else File.Move(temp, FilePath);
             }
-            catch
+            catch (Exception ex)
             {
-                // Not fatal; the UI keeps working with the in-memory configuration.
+                SaveFailed?.Invoke("配置保存失败。" + ex.Message);
+            }
+            finally
+            {
+                try { File.Delete(temp); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
         }
 

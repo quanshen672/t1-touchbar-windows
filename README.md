@@ -4,7 +4,9 @@
 
 > **非 Apple 官方项目。** 涉及 USB 复合配置切换、替换系统驱动和自签名驱动安装；操作前请完整阅读 [SCOPE_AND_CAVEATS.md](./SCOPE_AND_CAVEATS.md)，并做好原厂驱动与注册表备份。因使用本项目的驱动/工具造成的设备异常、数据丢失或系统无法启动，风险由使用者自行承担。
 
-## 当前状态（2026-12-25）
+## 当前状态（2026-12-26）
+
+TouchBarStudio v1.0.3 改进了配置恢复、切页时保存亮度、Fn 页面绑定和睡眠恢复。驱动仍为 v2.7.0.0，无需重新安装。变更详见 [CHANGELOG.md](./CHANGELOG.md)。在 Windows 上运行 `python tools/test_studio.py` 可在临时副本中执行应用离线回归检查。静态页面唤醒和按住 Fn 睡眠仍待实机复测。
 
 已在 MacBookPro14,3 + Windows 11 专业工作站版（Build 26200）实机验证：
 

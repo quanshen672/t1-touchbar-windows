@@ -26,7 +26,7 @@ namespace TouchBarStudio
         List<Tile> _tiles = new List<Tile>();
         int _pressed = -1;
         int _drag = -1;
-        string _lastForeground = "";
+        int _resumeRedraws;
         BarPage _homePage;
         string _lastClock = "";
         string _lastAction = "";
@@ -104,6 +104,7 @@ namespace TouchBarStudio
 
             BuildUi();
             BuildTray();
+            _cfg.SaveFailed += TrayShowBalloon;
             EnsureFnPage();
             SystemState.TouchBarBrightness = Math.Max(0, Math.Min(100, _cfg.TouchBarBrightness));
 
@@ -113,6 +114,7 @@ namespace TouchBarStudio
 
             ApplyTheme();
             Theme.Changed += OnThemeChanged;
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
             SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
             // The window may stay hidden at startup, but BeginInvoke from the touch thread needs a handle.
@@ -121,6 +123,8 @@ namespace TouchBarStudio
                 throw new InvalidOperationException("Window handle was not created");
             }
 
+            if (_cfg.RecoveryNotice != null)
+                BeginInvoke(new Action(() => TrayShowBalloon(_cfg.RecoveryNotice)));
             StartSystemServices();
 
             _timer.Interval = 1000;
@@ -184,6 +188,8 @@ namespace TouchBarStudio
             if (pressed)
             {
                 if (_fnHeld) return;
+                _fnPage = _cfg.Pages.FirstOrDefault(p => string.Equals(p.Name, "Fn", StringComparison.OrdinalIgnoreCase));
+                if (_fnPage == null) return;
                 _fnHeld = true;
                 _pageBeforeFn = _page;
                 if (_fnPage != null && _cfg.Pages.Contains(_fnPage) && _page != _fnPage)
@@ -325,7 +331,9 @@ namespace TouchBarStudio
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             Theme.Changed -= OnThemeChanged;
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            EndGesture();
             _fnMonitor.Dispose();
             _timer.Stop();
             SystemState.Media?.Dispose();
@@ -955,10 +963,34 @@ namespace TouchBarStudio
             _grid.SelectedObject = _list.SelectedItem;
         }
 
+        void EndGesture()
+        {
+            if (_drag >= 0 && _drag < _tiles.Count && _tiles[_drag].Item.Type == ItemType.TouchBarBrightness)
+                _cfg.Save();
+            _drag = _pressed = -1;
+            SystemState.ScrubFraction = -1;
+        }
+
+        void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+        {
+            if (e.Mode != PowerModes.Resume && e.Mode != PowerModes.Suspend) return;
+            OnUi(() =>
+            {
+                EndGesture();
+                ApplyFnState(false);
+                if (e.Mode != PowerModes.Resume) return;
+                // The panel is cleared on D0 entry, even when our last bitmap is unchanged.
+                _resumeRedraws = 3;
+                _device.Invalidate();
+                TryConnect();
+                RefreshBar();
+            });
+        }
+
         void SelectPage(BarPage page)
         {
+            EndGesture();
             _page = page;
-            _pressed = -1;
             FillList(_page.Items.Count > 0 ? 0 : -1);
             RebuildPageBarDeferred();
             RefreshBar();
@@ -1360,6 +1392,13 @@ namespace TouchBarStudio
         void OnTick(object sender, EventArgs e)
         {
             _tick++;
+            if (_resumeRedraws > 0)
+            {
+                _resumeRedraws--;
+                _device.Invalidate();
+                TryConnect();
+                RefreshBar();
+            }
             bool redraw = ClockSignature() != _lastClock;
 
             bool hasAudio = _page.Items.Any(i => i.Type == ItemType.Volume || i.Type == ItemType.MicMute);

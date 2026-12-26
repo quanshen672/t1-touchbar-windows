@@ -292,3 +292,12 @@ python tools\t1_frame_test.py 2170 60 0 0 0  # 清黑
 - 屏幕亮度 `ItemType.Brightness` 仍走 Windows WMI（`root\wmi` 的 `WmiMonitorBrightnessMethods`）；本机读取 `CurrentBrightness=0`，Boot Camp 下是否真正生效需实测，若不生效需要改用 Boot Camp/Apple 亮度接口或改发亮度键；
 - Fn 切页依赖原厂 `AppleSPIKeyboard.sys`；若替换/禁用该驱动则 Fn 事件停止；
 - 按住 Fn 进睡眠再唤醒、Fn+F1 是否同时触发物理 F1 双输入等边界仍建议回归验证。
+
+### 8.5 v1.0.3 应用稳定性更新
+
+- 配置改用同目录临时文件和原子替换，保留上一版 config.json.bak。损坏的 JSON 和含空页面、空列表、空条目的配置会另存为 config.json.invalid-*，优先恢复备份。无法读取时避免覆盖原件。
+- 切页前提交 Touch Bar 亮度并清除拖动状态。按下 Fn 时重新查找同名页面，支持改名及删除后重建。
+- Fn 查询断开、挂起或恢复时释放临时页。唤醒后清除画面缓存并立即重绘，随后三个计时周期重试。
+- 应用版本改为 1.0.3，驱动保持 2.7.0.0。原有 40 项离线测试及新增 12 项应用检查通过，真实 S3 边界场景仍待验证。
+
+回归步骤：在无时钟的静态页睡眠并恢复，不触摸时应自动重绘。再按住 Fn 睡眠，在睡眠期间松开，恢复后应显示原页面，再次按下和松开 Fn 应能正常切换。

@@ -74,6 +74,12 @@ namespace TouchBarStudio
                 finally
                 {
                     CloseHandle(handle);
+                    // A cancelled query may be the only indication of a lost key-up.
+                    if (_lastDown && !_stop)
+                    {
+                        _lastDown = false;
+                        try { FnChanged?.Invoke(false); } catch { }
+                    }
                 }
 
                 if (!_stop) Thread.Sleep(500);
