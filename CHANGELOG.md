@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 (v1.0.4)
+
+修复独立 Delete、Insert、Home、End、Page Up、Page Down、方向键、Print Screen 和 Win 修饰键的扩展键标志。按下和松开均发送对应扫描码，避免在 Blender 等程序中把 Del 当成小键盘句点。已有 `del` 和 `delete` 配置无需修改。
+
+新增 19 项快捷键检查，应用 31 项及协议相关 40 项全部通过。未改动驱动和页面布局。
+
 ## 2026-12-26 (v1.0.3)
 
 - 配置改用同目录临时文件和原子替换，保留上一版 config.json.bak。损坏的 JSON 和含空页面、空列表、空条目的配置会另存为 config.json.invalid-*，优先恢复备份。无法读取时避免覆盖原件。

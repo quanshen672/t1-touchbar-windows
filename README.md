@@ -1,6 +1,6 @@
 # T1 Touch Bar for Windows · 人读版
 
-**v1.0.3 · [下载预编译包](https://github.com/quanshen672/t1-touchbar-windows/releases/download/v1.0.3/t1-touchbar-windows-release-bin-v1.0.3.zip) · [版本记录](./CHANGELOG.md) · [AI 读版](./README_AI.md)**
+**v1.0.4 · [已发布版本](https://github.com/quanshen672/t1-touchbar-windows/releases) · [版本记录](./CHANGELOG.md) · [AI 读版](./README_AI.md)**
 
 让 Windows 下的 T1 MacBook Pro 使用 Touch Bar 显示、触摸、常驻 Esc、按住 Fn 切换 F1–F12 和软件调光。
 
@@ -18,11 +18,11 @@
 
 **日常操作**　按住 Fn 显示功能键，松开返回。默认在 `Main → System` 调 Touch Bar 亮度。关闭窗口会留在托盘，右键图标可彻底退出。
 
-**本版改动**　配置损坏时保留原件并尝试恢复备份，修复拖动调光时切页丢失设置和 Fn 绑定过期。唤醒会重新发送画面并复位 Fn。静态页唤醒和按住 Fn 睡眠仍待实机复测。
+**本版改动**　修复独立 Delete、Insert、Home、End、Page Up、Page Down、方向键、Print Screen 和 Win 修饰键的扩展键标志。按下和松开均发送对应扫描码，避免在 Blender 等程序中把 Del 当成小键盘句点。已有 `del` 和 `delete` 配置无需修改。 驱动仍为 v2.7.0.0。
 
 ## 当前状态（2026-12-26）
 
-TouchBarStudio v1.0.3 改进了配置恢复、切页时保存亮度、Fn 页面绑定和睡眠恢复。驱动仍为 v2.7.0.0，无需重新安装。变更详见 [CHANGELOG.md](./CHANGELOG.md)。在 Windows 上运行 `python tools/test_studio.py` 可在临时副本中执行应用离线回归检查。静态页面唤醒和按住 Fn 睡眠仍待实机复测。
+v1.0.4 已通过 31 项应用和 40 项协议相关检查。快捷键测试截获发送参数，Blender 实机操作待复测。变更详见 [CHANGELOG.md](./CHANGELOG.md)。在 Windows 上运行 `python tools/test_studio.py` 可在临时副本中执行应用离线回归检查。静态页面唤醒和按住 Fn 睡眠仍待实机复测。
 
 已在 MacBookPro14,3 + Windows 11 专业工作站版（Build 26200）实机验证：
 

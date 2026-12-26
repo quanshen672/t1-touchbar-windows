@@ -157,6 +157,37 @@ namespace TouchBarStudio
             keybd_event(vk, 0, ExtendedKey | KeyUp, UIntPtr.Zero);
         }
 
+        [DllImport("user32.dll", ExactSpelling = true)]
+        static extern uint MapVirtualKeyW(uint code, uint mapType);
+
+        static void SendKey(byte vk, bool release)
+        {
+            // Preserve E0 on both edges so raw-input clients distinguish navigation
+            // keys (e.g. E0 53 Delete) from their keypad counterparts (53 decimal).
+            const uint MapVkToVscEx = 4;
+            // MapVirtualKeyW can return the keypad scan without E0, or SysRq
+            // (54) for Print Screen. Named hotkeys mean the dedicated keys.
+            uint scan = vk switch
+            {
+                0x21 => 0xE049, // Page Up
+                0x22 => 0xE051, // Page Down
+                0x23 => 0xE04F, // End
+                0x24 => 0xE047, // Home
+                0x25 => 0xE04B, // Left
+                0x26 => 0xE048, // Up
+                0x27 => 0xE04D, // Right
+                0x28 => 0xE050, // Down
+                0x2C => 0xE037, // Print Screen
+                0x2D => 0xE052, // Insert
+                0x2E => 0xE053, // Delete
+                0x5B => 0xE05B, // Left Windows
+                _ => MapVirtualKeyW(vk, MapVkToVscEx)
+            };
+            uint flags = (scan >> 8) == 0xE0 ? ExtendedKey : 0;
+            if (release) flags |= KeyUp;
+            keybd_event(vk, (byte)(scan & 0xFF), flags, UIntPtr.Zero);
+        }
+
         static void SendHotkey(string combo)
         {
             if (string.IsNullOrWhiteSpace(combo)) throw new InvalidOperationException("Hotkey is empty");
@@ -168,10 +199,10 @@ namespace TouchBarStudio
 
             byte key = ResolveKey(keyName);
 
-            foreach (var m in mods) keybd_event(m, 0, 0, UIntPtr.Zero);
-            keybd_event(key, 0, 0, UIntPtr.Zero);
-            keybd_event(key, 0, KeyUp, UIntPtr.Zero);
-            for (int i = mods.Count - 1; i >= 0; i--) keybd_event(mods[i], 0, KeyUp, UIntPtr.Zero);
+            foreach (var m in mods) SendKey(m, false);
+            SendKey(key, false);
+            SendKey(key, true);
+            for (int i = mods.Count - 1; i >= 0; i--) SendKey(mods[i], true);
         }
 
         static byte ResolveKey(string name)

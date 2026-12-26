@@ -22,6 +22,17 @@ with tempfile.TemporaryDirectory() as tmp:
     replace("MainForm.cs", "public class MainForm : Form", "public partial class MainForm : Form")
     replace("MainForm.cs", "void TryConnect()", "void TryConnect() {} void UnusedConnect()")
     replace("MainForm.cs", "void OnUi(Action action)", "void OnUi(Action action) => action(); void UnusedUi(Action action)")
+    # Capture the final native arguments without sending keys to the active window.
+    replace("Actions.cs", '''[DllImport("user32.dll")]
+        static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);''',
+            '''internal static readonly List<(int, int, int)> Events = new();
+        static void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra)
+            => Events.Add((vk, scan, (int)flags));''')
     shutil.copyfile(Path(__file__).with_name("StudioChecks.cs"), app / "StudioChecks.cs")
-    print(subprocess.run(["dotnet", "build", "-c", "Release", "-p:NuGetAudit=false"], cwd=app, check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.decode("utf-8", "replace"))
-    print(subprocess.run(["dotnet", str(next((app / "bin" / "Release").glob("*/TouchBarStudio.dll")))], cwd=app, check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.decode("utf-8", "replace"))
+    def run(args):
+        result = subprocess.run(args, cwd=app, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(result.stdout.decode("utf-8", "replace"))
+        result.check_returncode()
+
+    run(["dotnet", "build", "-c", "Release", "-p:NuGetAudit=false"])
+    run(["dotnet", str(next((app / "bin" / "Release").glob("*/TouchBarStudio.dll")))])
