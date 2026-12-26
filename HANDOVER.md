@@ -307,4 +307,4 @@ python tools\t1_frame_test.py 2170 60 0 0 0  # 清黑
 
 修复独立 Delete、Insert、Home、End、Page Up、Page Down、方向键、Print Screen 和 Win 修饰键的扩展键标志。按下和松开均发送对应扫描码，避免在 Blender 等程序中把 Del 当成小键盘句点。已有 `del` 和 `delete` 配置无需修改。
 
-本机 MapVirtualKeyW(0x2E, 4) 返回 0x53。独立 Delete 使用 E0 53，按下标志 1、松开标志 3。19 项新增测试验证发送参数，Blender 实机结果待确认。
+本机 MapVirtualKeyW(0x2E, 4) 返回 0x53。独立 Delete 使用 E0 53，按下标志 1、松开标志 3。19 项新增测试验证发送参数，实机已确认 Blender 正确识别 Main 页的 Del。

@@ -22,7 +22,7 @@
 
 ## 当前状态（2026-12-26）
 
-v1.0.4 已通过 31 项应用和 40 项协议相关检查。快捷键测试截获发送参数，Blender 实机操作待复测。变更详见 [CHANGELOG.md](./CHANGELOG.md)。在 Windows 上运行 `python tools/test_studio.py` 可在临时副本中执行应用离线回归检查。静态页面唤醒和按住 Fn 睡眠仍待实机复测。
+v1.0.4 已通过 31 项应用和 40 项协议相关检查。快捷键测试截获发送参数，实机已确认 Blender 能将 Main 页的 Del 正确识别为 Delete。变更详见 [CHANGELOG.md](./CHANGELOG.md)。在 Windows 上运行 `python tools/test_studio.py` 可在临时副本中执行应用离线回归检查。静态页面唤醒和按住 Fn 睡眠仍待实机复测。
 
 已在 MacBookPro14,3 + Windows 11 专业工作站版（Build 26200）实机验证：
 
