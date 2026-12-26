@@ -1,4 +1,5 @@
-> **历史交接文档（2026-12-24 夜间至 2026-12-25 凌晨）**。最新项目说明、适用范围与注意事项请以 [README.md](./README.md) 与 [SCOPE_AND_CAVEATS.md](./SCOPE_AND_CAVEATS.md) 为准；v1.0.1 的 Fn 切页与 Touch Bar 亮度更新见文末第 8 节和 [CHANGELOG.md](./CHANGELOG.md)。
+> **AI 读版 · 历史交接附录**　先看 [当前维护入口](./README_AI.md) 和 [人读版](./README.md)。下文保留早期测试现场，路径和状态可能过期。v1.0.3 见第 8.5 节。
+
 
 # T1 Touch Bar Windows 驱动研究 — 交接文档
 

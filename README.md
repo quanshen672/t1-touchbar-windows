@@ -1,8 +1,24 @@
-# T1 Touch Bar for Windows
+# T1 Touch Bar for Windows · 人读版
 
-面向 Apple T1 iBridge（USB `VID_05AC&PID_8600`）的 Windows Touch Bar 显示驱动 + 桌面应用适配项目，当前主要验证平台为 **MacBookPro14,3（2017 款 15 英寸 Touch Bar）**。
+**v1.0.3 · [下载预编译包](https://github.com/quanshen672/t1-touchbar-windows/releases/download/v1.0.3/t1-touchbar-windows-release-bin-v1.0.3.zip) · [版本记录](./CHANGELOG.md) · [AI 读版](./README_AI.md)**
 
-> **非 Apple 官方项目。** 涉及 USB 复合配置切换、替换系统驱动和自签名驱动安装；操作前请完整阅读 [SCOPE_AND_CAVEATS.md](./SCOPE_AND_CAVEATS.md)，并做好原厂驱动与注册表备份。因使用本项目的驱动/工具造成的设备异常、数据丢失或系统无法启动，风险由使用者自行承担。
+让 Windows 下的 T1 MacBook Pro 使用 Touch Bar 显示、触摸、常驻 Esc、按住 Fn 切换 F1–F12 和软件调光。
+
+**先确认设备。** 仅在 2017 款 15 英寸 MacBook Pro（MacBookPro14,3、T1 `05AC:8600`）和 Windows 11 x64 Build 26200 上做过实机验证。请勿用于 T2 或 Apple 芯片机型。应用需要 **.NET 10 桌面运行时（x64）**。不支持 Touch ID。
+
+> **首次安装有驱动风险。** 这是非官方项目，使用自签名驱动。先备份原厂驱动和注册表，读完[安装风险与回滚步骤（第 4 节）](./SCOPE_AND_CAVEATS.md)。原厂 USB 配置 1 的 `MI_03` 属于 HID，**禁止在配置 1 下安装显示驱动**。
+
+## 选你的情况
+
+| 我的情况 | 接下来怎么做 |
+| --- | --- |
+| 已装 v2.7.0.0 驱动，显示和触摸正常 | **只更新应用，无需重装驱动。** 备份 `%APPDATA%\TouchBarStudio\config.json`，右键托盘图标退出。保留旧目录，将压缩包中完整的 `TouchBarStudio` 文件夹放到原运行路径，再启动 `TouchBarStudio.exe`。 |
+| 首次安装 | 核对上面的机型和风险，按下方「安装与使用提示」操作。切到 USB 配置 2 并确认 `MI_03` 是显示接口后，才能安装显示驱动。 |
+| 想退回旧版 | 仅更新过应用时，退出托盘程序，换回旧目录和配置备份。若改过驱动，按[回滚顺序](./SCOPE_AND_CAVEATS.md)操作，勿直接卸载复合父设备。 |
+
+**日常操作**　按住 Fn 显示功能键，松开返回。默认在 `Main → System` 调 Touch Bar 亮度。关闭窗口会留在托盘，右键图标可彻底退出。
+
+**本版改动**　配置损坏时保留原件并尝试恢复备份，修复拖动调光时切页丢失设置和 Fn 绑定过期。唤醒会重新发送画面并复位 Fn。静态页唤醒和按住 Fn 睡眠仍待实机复测。
 
 ## 当前状态（2026-12-26）
 
@@ -85,6 +101,7 @@ AI 协作产出的结论均以离线测试、实测日志和实机现象交叉�
 ```text
 .
 ├─ README.md                    # 本文件
+├─ README_AI.md                 # AI 读版，维护与验证入口
 ├─ SCOPE_AND_CAVEATS.md         # 适用范围、注意事项、回滚与设备管理器说明
 ├─ THIRD_PARTY_NOTICES.md       # 上游来源、许可证与移植清单
 ├─ LICENSE                      # 本项目 MIT 许可（含上游版权声明索引）
@@ -146,13 +163,13 @@ dotnet build TouchBarStudio.csproj -c Release --nologo
 2. 将 T1 复合父设备切到 USB 配置 2（`DFRUsbCcgp.inf` / `OriginalConfigurationValue=1`），确认 `MI_03` 变为显示接口；
 3. 信任 `T1DFRDisplay.cer`（或启用测试签名），安装 `DFRDisplayUmdf.inf` 到 `MI_03`；
 4. 备份并移除 `MI_02` 根键 `LowerFilters = AppleDFR`，重启设备让系统 `HidUsb` 接管触摸；
-5. 运行 `TouchBarStudio.exe`（或 `Run-TouchBarStudio.cmd`），在设置里选择简体中文并按需开启开机自启。
+5. 运行 `TouchBarStudio.exe`（预编译包也可双击 `Run.cmd`），在设置里选择简体中文并按需开启开机自启。
 
 日常使用补充：
 
 - **常驻 Esc**：每个 Touch Bar 页面最左侧固定显示 `Esc` 键，点击发送系统 Esc；它不占用页面编辑列表，也无法被页面切换/自动上下文切页隐藏。
 - **Fn 临时切页**：按住物理键盘左下角 **Fn**，Touch Bar 切到 `Fn` 页（F1–F12），松开恢复原页面；启动时若无 `Fn` 页会自动创建并保存。Fn 事件依赖 Apple 原厂 `AppleSPIKeyboard.sys` 发给 `\\.\AppleDFR` 的按键通知，`FnKeyMonitor` 在后台监听 `IOCTL_DFR_QUERY_FN_KEY`。
-- **Touch Bar 自身亮度**：Touch Bar 路径 `Main → More → System`（`More` 页需有 `System` 入口；旧配置可在编辑器右键菜单添加「Touch Bar 亮度滑块」），拖动「Touch Bar 亮度」滑块 0–100% 即时生效并自动保存到 `%APPDATA%\TouchBarStudio\config.json` 的 `TouchBarBrightness`。
+- **Touch Bar 自身亮度**：Touch Bar 路径 `Main → System`（旧配置可在编辑器右键菜单添加「Touch Bar 亮度滑块」），拖动「Touch Bar 亮度」滑块 0–100% 即时生效并自动保存到 `%APPDATA%\TouchBarStudio\config.json` 的 `TouchBarBrightness`。
 - **屏幕亮度**：原有 `Brightness` 滑块走 Windows WMI；本机 Boot Camp 下 WMI 当前读数固定为 0，屏幕亮度控制可能不生效，与 Touch Bar 自身亮度滑块无关。
 
 ## 已知限制
